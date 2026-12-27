@@ -87,7 +87,7 @@ To use Isaac Lab, follow [docs/isaac_lab.md](docs/isaac_lab.md), then add `--bac
 | `eval/` | Sweeps, tuned-baseline comparison and keyframe export |
 | `config.py` | Every setting in one place |
 | `results/` | Tables, raw trials and keyframes; `v1/` holds the first version's results |
-| `docs/` | Detailed results, Isaac Lab guide, original proposal and figure script |
+| `docs/` | Detailed results, Isaac Lab guide and figure script |
 
 ## License
 
