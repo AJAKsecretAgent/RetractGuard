@@ -1,0 +1,21 @@
+{
+  "seed": 5001,
+  "planner": "greedy",
+  "t_s": 10.6,
+  "shaft_pivot_m": [
+    0,
+    0,
+    0
+  ],
+  "shaft_tip_m": [
+    0.073,
+    0.0,
+    0.0
+  ],
+  "shaft_radius_m": 0.004,
+  "contact_force_N": 0.3102,
+  "force_limit_N": 0.3,
+  "irreversible_event": true,
+  "drift_bound_m": 0.00346,
+  "margin_to_irreversible_N": -0.198
+}

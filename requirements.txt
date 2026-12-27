@@ -1,0 +1,8 @@
+# Proxy only: pip install -r requirements.txt
+# With Isaac Lab (Python 3.12): follow docs/isaac_lab.md, which also selects CUDA torch.
+numpy
+scipy
+torch
+pytest
+matplotlib
+pillow
