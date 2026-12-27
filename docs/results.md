@@ -30,6 +30,8 @@ The zero-drift control passes on both: the router matched greedy's time in all 4
 | padding 3.75 mm | 0.10% | +51.6% |
 | always detour | 0.00% | +57.5% |
 
+![Breach rate against extra path length at 10% and 100% drift rates](images/frontier_by_drift_rate.png)
+
 At every drift rate tested up to 75%, no baseline setting was both as safe and as cheap as the
 router. Heavy padding is still safer in absolute terms, and with drift in every procedure 3.75 mm
 padding beats the router on both measures.

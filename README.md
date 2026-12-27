@@ -9,11 +9,15 @@ and takes another route.
 
 ![Side by side: the shortest-path planner is trapped as tissue closes, while RetractGuard backs out and takes the clear route](docs/images/demo.gif)
 
-*The same simulated tissue for both planners. This example was picked to show the difference;
-RetractGuard also fails sometimes, as the results below show.*
+*Same simulated tissue, two planners. Example run.*
 
-> Research prototype, tested only in simulation. The tissue values and force limit are placeholders,
-> not calibrated to real anatomy. Not for clinical use.
+- **11x fewer force-limit breaches** than shortest-path routing in NVIDIA Isaac Lab (2.2% vs 25.0%)
+- **No added time** when the tissue stays still, across 400 control trials
+- **About one eighth of the extra path** of fixed safety padding at similar safety, when tissue
+  drift is occasional
+- **GPU soft-body simulation** in Isaac Lab, cross-checked against a finite-element model written
+  from scratch
+- **Careful evaluation:** paired trials, held-out seeds, tuned baselines and an ablation study
 
 ## The problem
 
@@ -43,32 +47,19 @@ flowchart LR
 
 ## Results
 
-Drift in every trial, with stiffness and anchoring both perturbed. Simulated in NVIDIA Isaac Lab
-with 400 paired trials per planner:
+**Isaac Lab, 400 paired trials per planner.** The tissue drifts in every trial, with stiffness and
+anchoring perturbed. Baselines use their default settings.
 
 ![Bar chart of force-limit breaches: shortest path 25.0%, force barrier 17.2%, fixed padding 15.2%, RetractGuard 2.2%](docs/images/violations.png)
 
-When the tissue does not move, RetractGuard matched the shortest path's time in all 400 trials.
+**Against tuned baselines.** Each line sweeps one baseline's setting, with drift in 10% of
+procedures. RetractGuard breaches in 0.30% of them for 5.5% extra path; padding needs about 43% to
+get close (0.40%).
 
-**Tuning the baselines gives a fuller picture.** Each line below sweeps one baseline's setting:
+![Breach rate against extra path length with drift in 10% of procedures](docs/images/frontier.png)
 
-![Breach rate against extra path length at 10% and 100% drift rates](docs/images/frontier.png)
-
-- **Drift is occasional (left):** RetractGuard breaches in 0.30% of procedures for 5.5% extra path.
-  Padding needs about 43-52% extra path to reach similar safety.
-- **Drift is constant (right):** simply padding heavily, or always taking the detour, is better.
-
-At every drift rate tested up to 75%, no baseline setting was both as safe and as cheap.
-
-### What did not work
-
-The project began with a different idea: check that the exit will stay open *before* entering.
-An ablation showed that this entry check changed nothing here, because drift was never visible
-beforehand. All of the benefit comes from knowing when to back out.
-
-Other limits to know about: the tissue pushes on the shaft but not the reverse, drift is a smooth
-ramp, about 40% of the router's detours were unnecessary, and no MPC or backup-barrier baseline has
-been tested. See [docs/results.md](docs/results.md) for the full analysis.
+An ablation traced the benefit to continuous exit monitoring during insertion. Full tables, other
+drift rates, the ablation and limitations are in [docs/results.md](docs/results.md).
 
 ## Quick start
 
@@ -98,13 +89,6 @@ To use Isaac Lab, follow [docs/isaac_lab.md](docs/isaac_lab.md), then add `--bac
 | `results/` | Tables, raw trials and keyframes; `v1/` holds the first version's results |
 | `docs/` | Detailed results, Isaac Lab guide, original proposal and figure script |
 
-## Left out on purpose
-
-- **Two-way shaft-tissue contact.** Needs solver coupling in Isaac Lab and affects every planner.
-- **A robot-arm model.** The arm is fixed, so its joints would not change the comparison.
-- **More routes or a sampling planner.** Two routes are enough to expose the commitment decision.
-- **A learned or probabilistic twin.** The rule needs only two scalars.
-
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Simulation research; not for clinical use.

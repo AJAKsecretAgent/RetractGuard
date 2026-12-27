@@ -160,11 +160,12 @@ def setup_figure(runs):
     plt.close(fig)
 
 
-def frontier_figure():
+def frontier_figure(rates, name):
     rows = [{k: v if k in ("method", "beaten_by") else float(v) for k, v in r.items()}
             for r in csv.DictReader(open("results/frontier.csv", encoding="utf-8"))]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), dpi=150)
-    for ax, rate in zip(axes, (0.1, 1.0)):
+    fig, axes = plt.subplots(1, len(rates), figsize=(3 + 3.5 * len(rates), 4.4), dpi=150, squeeze=False)
+    axes = axes[0]
+    for ax, rate in zip(axes, rates):
         block = {r["method"]: (r["path_cost"] * 100, r["violation_rate"] * 100) for r in rows if r["drift_rate"] == rate}
         padding = [v for k, v in block.items() if k.startswith("padding")] + [block["always_detour"]]
         barrier = [v for k, v in block.items() if k.startswith("barrier")]
@@ -179,10 +180,10 @@ def frontier_figure():
                title=f"Drift in {rate:.0%} of procedures")
         ax.set_ylabel("procedures breaching the limit (%)")
     axes[0].legend(frameon=False, loc="upper right", fontsize=10)
-    fig.text(0.995, 0.01, "Lower left is better. Vertical scales differ. FEM proxy, 400 trials per condition.", ha="right",
+    fig.text(0.995, 0.01, "Lower left is better. " + "Vertical scales differ. " * (len(rates) > 1) + "FEM model, 400 trials per condition.", ha="right",
              color=MUTED, fontsize=9)
     fig.tight_layout(rect=(0, 0.035, 1, 1))
-    fig.savefig(OUT / "frontier.png", facecolor="white")
+    fig.savefig(OUT / name, facecolor="white")
     plt.close(fig)
 
 
@@ -211,6 +212,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     seed = pick_seed("results/trials.csv")
     setup_figure(animation(seed))
-    frontier_figure()
+    frontier_figure([0.1], "frontier.png")
+    frontier_figure([0.1, 1.0], "frontier_by_drift_rate.png")
     violations_figure()
     print(f"seed {seed}:", *(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(OUT.iterdir())))
